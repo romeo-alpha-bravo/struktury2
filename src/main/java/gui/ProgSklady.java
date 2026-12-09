@@ -51,6 +51,7 @@ import abstrtable.eTypProhl;
 import sklady.AgendaSklady;
 import sklady.Produkt;
 import sklady.enumPozice;
+import sklady.enumPriorita;
 import sklady.enumSklad;
 
 import java.io.File;
@@ -119,14 +120,33 @@ public class ProgSklady extends Application {
     private final Label lblStromVyska = new Label();
     private final Label lblStromOptimum = new Label();
 
+    private final ToggleGroup skupinaKriteria = new ToggleGroup();
+    private final RadioButton rbKritCena = new RadioButton("CENA – přednost má vyšší cena za kus");
+    private final RadioButton rbKritMnozstvi = new RadioButton("MNOZSTVI – přednost má vyšší množství");
+    private final RadioButton rbHaldaSirka = new RadioButton("do šířky (po úrovních = pořadí v poli)");
+    private final RadioButton rbHaldaHloubka = new RadioButton("do hloubky (pre-order: kořen, levý, pravý)");
+    private final Label lblHaldaPocet = new Label();
+    private final Label lblHaldaKriterium = new Label();
+    private final Label lblHaldaMax = new Label();
+    private final Label lblHaldaVysledek = new Label("–");
+    private final Label[] detailHalda = new Label[6];
+    private final TextField tfSelectK = new TextField("1");
+    private final TextField tfRankId = new TextField();
+    private final TextField tfZmenaId = new TextField();
+    private final TextField tfNovaCena = new TextField();
+    private final TextField tfNoveMnozstvi = new TextField();
+    private boolean nastavujiKriterium = false;
+
     private TabPane pravyPanel;
     private Tab tabHledani;
+    private Tab tabHalda;
 
     private final Label lblPrumerVelky = new Label("–");
     private final TextArea taLog = new TextArea();
     private final Label lblPocet = new Label();
     private final Label lblPrumer = new Label();
     private final Label lblStrom = new Label();
+    private final Label lblHalda = new Label();
 
     @Override
     public void start(Stage stage) {
@@ -147,7 +167,7 @@ public class ProgSklady extends Application {
             scena.getStylesheets().add(styl.toExternalForm());
         }
 
-        stage.setTitle("ProgSklady – Datové struktury, semestrální práce B");
+        stage.setTitle("ProgSklady – Datové struktury, semestrální práce C");
         stage.setMinWidth(1000);
         stage.setMinHeight(640);
         stage.setScene(scena);
@@ -155,7 +175,7 @@ public class ProgSklady extends Application {
 
         log("Aplikace spuštěna. Data lze zadat formulářem (záložka Produkt), importovat ze souboru "
                 + "(Soubor → Importovat CSV) nebo vygenerovat (záložka Generátor). "
-                + "Produkty se ukládají do seznamů skladů a zároveň do BVS podle ID.");
+                + "Produkty se ukládají do seznamů skladů, do BVS podle ID a do prioritní fronty (haldy).");
         obnov();
     }
 
@@ -362,7 +382,8 @@ public class ProgSklady extends Application {
         Tab sklad = new Tab("Sklad", posouvatelne(zalozkaSklad()));
         tabHledani = new Tab("Hledání", posouvatelne(zalozkaHledani()));
         Tab strom = new Tab("BVS", posouvatelne(zalozkaStrom()));
-        pravyPanel = new TabPane(produkt, tabHledani, strom, presun, gen, sklad);
+        tabHalda = new Tab("Halda", posouvatelne(zalozkaHalda()));
+        pravyPanel = new TabPane(produkt, tabHledani, strom, tabHalda, presun, gen, sklad);
         pravyPanel.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         pravyPanel.setMinWidth(430);
         return pravyPanel;
@@ -610,6 +631,285 @@ public class ProgSklady extends Application {
                 sekce("Vyvážení"), btVybuduj, napoveda);
     }
 
+    private VBox zalozkaHalda() {
+        rbKritCena.setToggleGroup(skupinaKriteria);
+        rbKritMnozstvi.setToggleGroup(skupinaKriteria);
+        rbKritCena.setUserData(enumPriorita.CENA);
+        rbKritMnozstvi.setUserData(enumPriorita.MNOZSTVI);
+        rbKritCena.setSelected(true);
+
+        skupinaKriteria.selectedToggleProperty().addListener((obs, stary, novy) -> {
+            if (novy != null && !nastavujiKriterium) {
+                zmenKriterium((enumPriorita) novy.getUserData());
+            }
+        });
+
+        GridPane stat = new GridPane();
+        stat.setHgap(10);
+        stat.setVgap(4);
+        stat.getStyleClass().add("karta");
+        stat.addRow(0, popisek("Prvků v haldě:"), lblHaldaPocet);
+        stat.addRow(1, popisek("Kritérium:"), lblHaldaKriterium);
+        stat.addRow(2, popisek("Maximum:"), lblHaldaMax);
+        lblHaldaMax.setWrapText(true);
+
+        Button btVybuduj = new Button("Vybudovat haldu ze všech produktů");
+        btVybuduj.getStyleClass().add("primarni");
+        btVybuduj.setMaxWidth(Double.MAX_VALUE);
+        btVybuduj.setOnAction(e -> vybudujHaldu());
+        Button btZrusHaldu = new Button("Zrušit prioritní frontu");
+        btZrusHaldu.setMaxWidth(Double.MAX_VALUE);
+        btZrusHaldu.setOnAction(e -> zrusHaldu());
+        HBox.setHgrow(btVybuduj, Priority.ALWAYS);
+        HBox.setHgrow(btZrusHaldu, Priority.ALWAYS);
+
+        Button btMax = new Button("Zobrazit maximum");
+        btMax.setMaxWidth(Double.MAX_VALUE);
+        btMax.setOnAction(e -> zobrazMax());
+        Button btOdeberMax = new Button("Odebrat maximum");
+        btOdeberMax.getStyleClass().add("nebezpecne");
+        btOdeberMax.setMaxWidth(Double.MAX_VALUE);
+        btOdeberMax.setOnAction(e -> odeberMax());
+        HBox.setHgrow(btMax, Priority.ALWAYS);
+        HBox.setHgrow(btOdeberMax, Priority.ALWAYS);
+
+        tfSelectK.setPrefColumnCount(4);
+        tfSelectK.setOnAction(e -> selectK());
+        Button btSelect = new Button("select(k)");
+        btSelect.setOnAction(e -> selectK());
+        HBox radekSelect = new HBox(8, new Label("k:"), tfSelectK, btSelect);
+        radekSelect.setAlignment(Pos.CENTER_LEFT);
+
+        tfRankId.setPromptText("např. P033");
+        tfRankId.setPrefColumnCount(6);
+        tfRankId.setOnAction(e -> rankId());
+        Button btRank = new Button("rank(id)");
+        btRank.setOnAction(e -> rankId());
+        HBox radekRank = new HBox(8, new Label("ID:"), tfRankId, btRank);
+        radekRank.setAlignment(Pos.CENTER_LEFT);
+
+        lblHaldaVysledek.setWrapText(true);
+        GridPane karta = vytvorKartu(detailHalda);
+
+        GridPane zmena = new GridPane();
+        zmena.setHgap(8);
+        zmena.setVgap(6);
+        pridejPole(zmena, 0, "ID:", tfZmenaId, "P001");
+        pridejPole(zmena, 1, "Nová cena:", tfNovaCena, "1190,00");
+        pridejPole(zmena, 2, "Nové množství:", tfNoveMnozstvi, "12");
+        Button btCena = new Button("Změnit cenu");
+        btCena.setMaxWidth(Double.MAX_VALUE);
+        btCena.setOnAction(e -> zmenCenu());
+        Button btMnozstvi = new Button("Změnit množství");
+        btMnozstvi.setMaxWidth(Double.MAX_VALUE);
+        btMnozstvi.setOnAction(e -> zmenMnozstvi());
+        HBox.setHgrow(btCena, Priority.ALWAYS);
+        HBox.setHgrow(btMnozstvi, Priority.ALWAYS);
+
+        ToggleGroup typ = new ToggleGroup();
+        rbHaldaSirka.setToggleGroup(typ);
+        rbHaldaHloubka.setToggleGroup(typ);
+        rbHaldaSirka.setSelected(true);
+        Button btProjit = new Button("Projít haldu");
+        btProjit.getStyleClass().add("primarni");
+        btProjit.setMaxWidth(Double.MAX_VALUE);
+        btProjit.setOnAction(e -> projdiHaldu());
+
+        Label napoveda = new Label("Halda je uložená v poli: kořen na indexu 0, synové uzlu i na 2i+1 a 2i+2, "
+                + "otec na (i−1)/2. Platí jen „otec má aspoň takovou prioritu jako synové“, pole tedy "
+                + "není seřazené. Při shodné hodnotě má přednost menší ID. select(k) vrací k-tý produkt "
+                + "podle priority (k od 1), rank(id) počet produktů s vyšší prioritou (0 až n−1, neexistující −1).");
+        napoveda.setWrapText(true);
+        napoveda.getStyleClass().add("napoveda");
+
+        return new VBox(10,
+                sekce("Prioritní fronta (binární max-halda)"), stat,
+                sekce("Kritérium priority"), rbKritCena, rbKritMnozstvi,
+                new HBox(8, btVybuduj, btZrusHaldu),
+                new Separator(),
+                sekce("Maximum"), new HBox(8, btMax, btOdeberMax),
+                sekce("Pořadí podle priority"), radekSelect, radekRank, lblHaldaVysledek, karta,
+                new Separator(),
+                sekce("Změna ceny / množství"), zmena, new HBox(8, btCena, btMnozstvi),
+                new Separator(),
+                sekce("Průchod haldou"), rbHaldaSirka, rbHaldaHloubka, btProjit, napoveda);
+    }
+
+    private GridPane vytvorKartu(Label[] hodnoty) {
+        GridPane karta = new GridPane();
+        karta.setHgap(10);
+        karta.setVgap(4);
+        karta.getStyleClass().add("karta");
+        String[] popisky = {"ID:", "Název:", "Kategorie:", "Cena za kus:", "Množství:", "Sklad:"};
+        for (int i = 0; i < popisky.length; i++) {
+            hodnoty[i] = new Label("–");
+            hodnoty[i].setWrapText(true);
+            karta.addRow(i, popisek(popisky[i]), hodnoty[i]);
+        }
+        return karta;
+    }
+
+    private void vyplnKartu(Label[] hodnoty, Produkt p) {
+        if (p == null) {
+            hodnoty[0].setText("nenalezeno");
+            for (int i = 1; i < hodnoty.length; i++) {
+                hodnoty[i].setText("–");
+            }
+            return;
+        }
+        hodnoty[0].setText(p.getId());
+        hodnoty[1].setText(p.getNazev());
+        hodnoty[2].setText(p.getKategorie());
+        hodnoty[3].setText(String.format(Locale.ROOT, "%.2f Kč", p.getCena()));
+        hodnoty[4].setText(p.getMnozstvi() + " ks");
+        hodnoty[5].setText(p.getSklad() == null ? "–" : p.getSklad().getNazev());
+    }
+
+    private void zmenKriterium(enumPriorita typ) {
+        proved("Změna kritéria priority", () -> {
+            agenda.zmenKriteriumPriority(typ);
+            log("Kritérium priority: " + typ + " (" + typ.getNazev() + "), halda reorganizována. Maximum: "
+                    + popisProduktu(agenda.zpristupniMaxProdukt()));
+        });
+    }
+
+    private void vybudujHaldu() {
+        proved("Vybudování haldy", () -> {
+            agenda.vybudujPrioritniFrontu();
+            log("Halda vybudována ze všech produktů (" + agenda.getPocetVHalde() + "), kritérium "
+                    + agenda.getKriteriumPriority() + ". Maximum: " + popisProduktu(agenda.zpristupniMaxProdukt()));
+        });
+    }
+
+    private void zrusHaldu() {
+        proved("Zrušení prioritní fronty", () -> {
+            agenda.zrusPrioritniFrontu();
+            log("Prioritní fronta zrušena. Produkty ve skladech a v BVS zůstaly.");
+        });
+    }
+
+    private void zobrazMax() {
+        Produkt p = agenda.zpristupniMaxProdukt();
+        lblHaldaVysledek.setText(p == null ? "Halda je prázdná." : "Maximum podle " + agenda.getKriteriumPriority() + ":");
+        vyplnKartu(detailHalda, p);
+        log(p == null ? "Maximum: halda je prázdná." : "Maximum (" + agenda.getKriteriumPriority() + "): " + p);
+    }
+
+    private void odeberMax() {
+        Produkt p = agenda.zpristupniMaxProdukt();
+        if (p == null) {
+            chyba("Odebrání maxima", "Halda je prázdná.");
+            return;
+        }
+        Alert dotaz = new Alert(Alert.AlertType.CONFIRMATION,
+                "Odebrat produkt s nejvyšší prioritou?\n\n" + p + "\n\n"
+                + "Odstraní se z haldy, z BVS i ze seznamu skladu.",
+                ButtonType.YES, ButtonType.NO);
+        dotaz.initOwner(okno);
+        dotaz.setHeaderText("Odebrání maxima");
+        if (dotaz.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+            return;
+        }
+        proved("Odebrání maxima", () -> {
+            Produkt odebrany = agenda.odeberMaxProdukt();
+            lblHaldaVysledek.setText("Odebráno maximum:");
+            vyplnKartu(detailHalda, odebrany);
+            log("Odebráno maximum (z haldy, BVS i skladu): " + odebrany);
+        });
+    }
+
+    private void selectK() {
+        proved("select(k)", () -> {
+            int k = celeCislo(tfSelectK.getText(), "k");
+            Produkt p = agenda.select(k);
+            if (p == null) {
+                lblHaldaVysledek.setText("select(" + k + ") = null (k musí být 1 až " + agenda.getPocetVHalde() + ")");
+                vyplnKartu(detailHalda, null);
+                log("select(" + k + "): mimo rozsah 1.." + agenda.getPocetVHalde() + ", výsledek null.");
+                return;
+            }
+            lblHaldaVysledek.setText("select(" + k + ") – " + k + ". nejvyšší priorita:");
+            vyplnKartu(detailHalda, p);
+            log("select(" + k + "): " + p);
+        });
+    }
+
+    private void rankId() {
+        String id = tfRankId.getText().trim();
+        if (id.isEmpty()) {
+            chyba("rank(id)", "Zadejte ID produktu.");
+            return;
+        }
+        proved("rank(id)", () -> {
+            int rank = agenda.rank(id);
+            Produkt p = agenda.najdi(id);
+            if (rank < 0) {
+                lblHaldaVysledek.setText("rank(" + id + ") = −1 (produkt v haldě není)");
+                vyplnKartu(detailHalda, p);
+                log("rank(" + id + "): −1, produkt v haldě není.");
+                return;
+            }
+            lblHaldaVysledek.setText("rank(" + id + ") = " + rank + "  (před ním " + rank
+                    + " produktů, je " + (rank + 1) + ". v pořadí)");
+            vyplnKartu(detailHalda, p);
+            log("rank(" + id + ") = " + rank + ": " + p);
+        });
+    }
+
+    private void zmenCenu() {
+        String id = tfZmenaId.getText().trim();
+        proved("Změna ceny", () -> {
+            float cena;
+            try {
+                cena = Float.parseFloat(tfNovaCena.getText().trim().replace(',', '.'));
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Cena musí být číslo, např. 1190,00.");
+            }
+            agenda.zmenCenu(id, cena);
+            Produkt p = agenda.najdi(id);
+            vyplnKartu(detailHalda, p);
+            lblHaldaVysledek.setText("Změněna cena:");
+            log("Cena " + id + " změněna na " + String.format(Locale.ROOT, "%.2f", p.getCena()) + " Kč"
+                    + (agenda.getKriteriumPriority() == enumPriorita.CENA
+                    ? ", halda opravena (aktualizujPrioritu)." : ", kritérium je MNOZSTVI – halda se nemění."));
+        });
+    }
+
+    private void zmenMnozstvi() {
+        String id = tfZmenaId.getText().trim();
+        proved("Změna množství", () -> {
+            int mnozstvi = celeCislo(tfNoveMnozstvi.getText(), "Množství");
+            agenda.zmenMnozstvi(id, mnozstvi);
+            Produkt p = agenda.najdi(id);
+            vyplnKartu(detailHalda, p);
+            lblHaldaVysledek.setText("Změněno množství:");
+            log("Množství " + id + " změněno na " + mnozstvi + " ks"
+                    + (agenda.getKriteriumPriority() == enumPriorita.MNOZSTVI
+                    ? ", halda opravena (aktualizujPrioritu)." : ", kritérium je CENA – halda se nemění."));
+        });
+    }
+
+    private void projdiHaldu() {
+        eTypProhl typ = rbHaldaSirka.isSelected() ? eTypProhl.SIRKA : eTypProhl.HLOUBKA;
+        String nazev = typ == eTypProhl.SIRKA ? "do šířky" : "do hloubky (pre-order)";
+        proved("Průchod haldou", () -> {
+            zdrojVysledku = () -> {
+                List<Produkt> poradi = new ArrayList<>();
+                for (Iterator<Produkt> it = agenda.vytvorIteratorHaldy(typ); it.hasNext(); ) {
+                    poradi.add(it.next());
+                }
+                return poradi.toArray(new Produkt[0]);
+            };
+            popisVysledku = "Průchod haldou " + nazev + " (" + agenda.getKriteriumPriority() + ")";
+            log("Průchod haldou " + nazev + ": " + agenda.getPocetVHalde() + " prvků. Sloupec # je pořadí "
+                    + "průchodu (do šířky = index v poli + 1).");
+        });
+    }
+
+    private static String popisProduktu(Produkt p) {
+        return p == null ? "halda je prázdná" : p.toString();
+    }
+
     private VBox zalozkaSklad() {
         lblPrumerVelky.getStyleClass().add("velke-cislo");
         Button btPrumer = new Button("Zjistit průměrnou cenu");
@@ -648,7 +948,8 @@ public class ProgSklady extends Application {
         Region mezera = new Region();
         HBox.setHgrow(mezera, Priority.ALWAYS);
         HBox radek = new HBox(16, lblPocet, new Separator(Orientation.VERTICAL), lblPrumer,
-                new Separator(Orientation.VERTICAL), lblStrom, mezera, legenda);
+                new Separator(Orientation.VERTICAL), lblStrom,
+                new Separator(Orientation.VERTICAL), lblHalda, mezera, legenda);
         radek.setAlignment(Pos.CENTER_LEFT);
         radek.getStyleClass().add("stavovy-radek");
         return radek;
@@ -1057,6 +1358,16 @@ public class ProgSklady extends Application {
         lblStromPocet.setText(String.valueOf(uzly));
         lblStromVyska.setText(String.valueOf(vyska));
         lblStromOptimum.setText(String.valueOf(agenda.getNejmensiVyskaStromu()));
+
+        int vHalde = agenda.getPocetVHalde();
+        enumPriorita kriterium = agenda.getKriteriumPriority();
+        lblHalda.setText("Halda: " + vHalde + " prvků, " + kriterium);
+        lblHaldaPocet.setText(String.valueOf(vHalde));
+        lblHaldaKriterium.setText(kriterium + " (" + kriterium.getNazev() + ")");
+        lblHaldaMax.setText(popisProduktu(agenda.zpristupniMaxProdukt()));
+        nastavujiKriterium = true;
+        (kriterium == enumPriorita.CENA ? rbKritCena : rbKritMnozstvi).setSelected(true);
+        nastavujiKriterium = false;
     }
 
     private Produkt aktualniProdukt(enumSklad s) {
