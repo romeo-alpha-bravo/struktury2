@@ -6,8 +6,8 @@ public class Produkt {
     private final String id;
     private final String nazev;
     private final String kategorie;
-    private final double cena;
-    private final int mnozstvi;
+    private double cena;
+    private int mnozstvi;
     private enumSklad sklad;
 
     public Produkt(String id, String nazev, String kategorie, double cena, int mnozstvi) {
@@ -52,6 +52,20 @@ public class Produkt {
 
     public int getMnozstvi() {
         return mnozstvi;
+    }
+
+    void setCena(double cena) {
+        if (!Double.isFinite(cena) || cena < 0) {
+            throw new IllegalArgumentException("Cena musí být nezáporné číslo.");
+        }
+        this.cena = cena;
+    }
+
+    void setMnozstvi(int mnozstvi) {
+        if (mnozstvi < 0) {
+            throw new IllegalArgumentException("Množství nesmí být záporné.");
+        }
+        this.mnozstvi = mnozstvi;
     }
 
     public enumSklad getSklad() {

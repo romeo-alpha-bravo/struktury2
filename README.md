@@ -1,9 +1,11 @@
-# Sklady – semestrální práce A a B (Datové struktury)
+# Sklady – semestrální práce A, B a C (Datové struktury)
 
 Správa produktů v pěti skladech. Každý sklad je abstraktní obousměrný necyklický lineární seznam
 (`abstrdoublelist.AbstrDoubleList`), sklady jsou uloženy v poli (`sklady.Sklady`).
 Semestrální práce B přidává vyhledávání podle ID v binárním vyhledávacím stromu
 (`abstrtable.AbstrTable<String, Produkt>`), který ukládá odkazy na tytéž objekty `Produkt`.
+Semestrální práce C přidává prioritní frontu: generickou binární max-haldu
+(`abstrheap.AbstrHeap<T>`) nad dynamickým polem, opět jen s odkazy na tytéž objekty.
 
 ## Spuštění
 
@@ -15,6 +17,7 @@ Potřeba je JDK 25 (stejné jako v `pom.xml`), JavaFX stáhne Maven sám.
 Testy logiky (bez JUnit), spouštějí se jako obyčejné `main`:
 - `src/test/java/TestySklady.java` – semestrální práce A (seznam, sklady)
 - `src/test/java/TestyAgenda.java` – semestrální práce B (LIFO/FIFO, BVS, AgendaSklady)
+- `src/test/java/TestyHalda.java` – semestrální práce C (halda, AgendaSklady s haldou)
 
 Pracovní adresář musí být kořen projektu, aby se našel `sklady.csv`.
 
@@ -24,11 +27,12 @@ Pracovní adresář musí být kořen projektu, aby se našel `sklady.csv`.
 src/main/java/abstrdoublelist/  IAbstrDoubleList, AbstrDoubleList, AbstrDoubleListException   (A)
 src/main/java/abstrlifofifo/    IAbstrLifoFifo, AbstrLIFO, AbstrFIFO, AbstrLifoFifoException    (B)
 src/main/java/abstrtable/       IAbstrTable, AbstrTable (BVS), eTypProhl, AbstrTableException  (B)
-src/main/java/sklady/           Sklady, Produkt, enumSklad, enumPozice, GeneratorProduktu,
-                                AgendaSklady (B)
+src/main/java/abstrheap/        IAbstrHeap, AbstrHeap (max-halda), AbstrHeapException          (C)
+src/main/java/sklady/           Sklady, Produkt, enumSklad, enumPozice, enumPriorita (C),
+                                GeneratorProduktu, AgendaSklady (B, C)
 src/main/java/gui/              ProgSklady (JavaFX okno), Main (spouštěč)
 src/main/resources/gui/         styl.css
-src/test/java/                  TestySklady, TestyAgenda
+src/test/java/                  TestySklady, TestyAgenda, TestyHalda
 sklady.csv                      vstupní data ze zadání
 ```
 
@@ -49,6 +53,30 @@ sklady.csv                      vstupní data ze zadání
   `produkt.sklad` a vloží do seznamu i BVS (duplicitní ID se odmítá napříč sklady),
   odebrání odstraní z obou struktur, přesun mění jen `produkt.sklad` a seznamy.
 
+## Semestrální práce C – jak je to udělané
+
+- **Generická halda `AbstrHeap<T>`.** Halda nezná `Produkt` ani `enumPriorita`; pořadí určuje
+  `Comparator<T>` předaný v konstruktoru a v `reorganizuj(Comparator<T>)`. Komparátory pro CENA
+  a MNOZSTVI (včetně pravidla „při shodě má přednost menší ID“) jsou v `AgendaSklady`.
+  `compare(a, b) > 0` znamená, že `a` má vyšší prioritu.
+- **Pole s indexy od 0:** kořen `0`, synové `2i+1` a `2i+2`, otec `(i−1)/2`. Při zaplnění se
+  kapacita zdvojnásobí (začíná na 10), vložení je amortizovaně O(1) + O(log n) na probublání.
+- **`vybuduj(T[])`** – bez kopírování: halda se staví přímo v předaném poli Floydovým algoritmem
+  (`sink` od `pocet/2 − 1` po `0`), O(n). **`reorganizuj`** vymění komparátor a provede totéž.
+- **`vloz`** = vložení na konec + `swim`, **`odeberMax`** = kořen ↔ poslední, `pocet−−`, `sink(0)`.
+- **`select(k)`** – kopie haldy (jen odkazy), na ní `k−1`× `odeberMax`, výsledkem je kořen kopie;
+  originál se nemění, O(n + k log n). Mimo `1..n` vrací `null`.
+- **`rank(prvek)`** – jeden průchod polem, počítá prvky s vyšší prioritou, O(n); prvek mimo haldu `−1`.
+- **`aktualizujPrioritu(prvek)` a `odeber(prvek)`** – prvek se najde lineárně (porovnáním odkazů,
+  bez mapy ID → index, O(n)), pak se halda opraví `swim` nebo `sink`, O(log n).
+- **Iterátory:** do šířky = pořadí v poli, do hloubky = pre-order (kořen, levý, pravý) zásobníkem
+  `AbstrLIFO` s indexy.
+- **`AgendaSklady`** drží sklady, BVS a haldu v souladu: vložení / import / generování vloží
+  i do haldy, každé odebrání (podle pozice, podle ID, zrušení skladu, `odeberMaxProdukt`) maže
+  ze všech tří struktur, přesun mezi sklady haldu nemění. Cena a množství se mění jen přes
+  `zmenCenu` / `zmenMnozstvi` (settery v `Produkt` jsou viditelné jen v balíčku `sklady`);
+  `aktualizujPrioritu` se volá, jen když se změnil údaj aktuálního kritéria.
+
 ## Ovládání
 
 - **Horní lišta:** výběr skladu (Všechny / Sklad 1–5) s počtem produktů, rychlé hledání podle ID, import.
@@ -60,6 +88,10 @@ sklady.csv                      vstupní data ze zadání
 - **Záložka Hledání:** najít produkt podle ID (karta s údaji včetně skladu), ukázat ve skladu,
   odebrat podle ID, produkty v rozsahu ID.
 - **Záložka BVS:** počet uzlů a výška stromu, průchod do hloubky / do šířky, vybudování vyváženého stromu.
+- **Záložka Halda:** volba kritéria CENA / MNOZSTVI (přepnutí haldu reorganizuje), vybudování
+  haldy ze všech produktů, zrušení fronty, zobrazení a odebrání maxima, `select(k)`, `rank(id)`
+  (karta produktu s ID, názvem, kategorií, cenou, množstvím a skladem), změna ceny / množství,
+  průchod haldou do šířky / do hloubky do tabulky.
 - **Záložka Přesun:** přesun aktuálního produktu z jednoho skladu na konec jiného.
 - **Záložka Generátor:** náhodné produkty Apple do vybraného skladu nebo náhodně do všech.
 - **Záložka Sklad:** průměrná cena, uložení výpisu a logu do souboru, zrušení skladu.
