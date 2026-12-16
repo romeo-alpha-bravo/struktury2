@@ -1,4 +1,3 @@
-Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
 SEMESTRÁLNÍ PRÁCE D – porovnání implementací ADS Tabulka
 Počet operací: 1000× Vlož, 1000× Najdi, 1000× Odeber
 Klíče: 1000 různých náhodných celých čísel (seed 2026), do všech struktur ve stejném pořadí: 503799 862050 663197 292530 336649 938038 …
