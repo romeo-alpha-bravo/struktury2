@@ -3,30 +3,30 @@ package tabulky;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-// Таблица на динамическом массиве, НЕ отсортированном.
-// Пары лежат в порядке вставки: индексы 0 .. pocet-1 заняты, дальше пусто (как в куче из работы C).
+// Структура на динамическом массиве, НЕ отсортированном.
+// Элементы лежат в порядке вставки: индексы 0 .. pocet-1 заняты, дальше пусто (как в куче из работы C).
 //
 // Сложности:
-//   vloz   – O(n): сначала надо пройти весь массив и убедиться, что такого ключа нет
-//            (ключ в таблице уникален), само добавление в конец O(1) амортизированно;
+//   vloz   – O(n): сначала надо пройти весь массив и убедиться, что такого элемента нет,
+//            само добавление в конец O(1) амортизированно;
 //   najdi  – O(n): последовательный поиск, массив не отсортирован;
 //   odeber – O(n) поиск + O(1) удаление: на место удалённого ставим последний элемент,
 //            сдвигать половину массива не нужно, потому что порядок нам не важен.
-public class AbstrTableArray<K extends Comparable<K>, V> implements ITabulka<K, V> {
+public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
     private static final int POCATECNI_KAPACITA = 10;
 
-    private Par<K, V>[] pole;
+    private T[] pole;
     private int pocet;
 
     public AbstrTableArray() {
         pole = novePole(POCATECNI_KAPACITA);
     }
 
-    // new Par<K, V>[n] в Java написать нельзя (type erasure), поэтому создаём
-    // «сырой» массив Par[] и приводим тип — тот же приём, что (T[]) new Object[] в AbstrHeap
+    // new T[n] в Java написать нельзя (type erasure), поэтому создаём
+    // массив Comparable[] и приводим тип — тот же приём, что (T[]) new Object[] в AbstrHeap
     @SuppressWarnings("unchecked")
-    private static <K, V> Par<K, V>[] novePole(int kapacita) {
-        return (Par<K, V>[]) new Par[kapacita];
+    private T[] novePole(int kapacita) {
+        return (T[]) new Comparable[kapacita];
     }
 
     @Override
@@ -45,10 +45,10 @@ public class AbstrTableArray<K extends Comparable<K>, V> implements ITabulka<K, 
         return pocet;
     }
 
-    // последовательный поиск: индекс пары с этим ключом или -1
-    private int indexKlice(K klic) {
+    // последовательный поиск: индекс элемента или -1
+    private int index(T prvek) {
         for (int i = 0; i < pocet; i++) {
-            if (pole[i].klic.compareTo(klic) == 0) {
+            if (pole[i].compareTo(prvek) == 0) {
                 return i;
             }
         }
@@ -56,29 +56,28 @@ public class AbstrTableArray<K extends Comparable<K>, V> implements ITabulka<K, 
     }
 
     @Override
-    public V najdi(K klic) {
-        Kontrola.klic(klic);
-        int i = indexKlice(klic);
-        return i < 0 ? null : pole[i].hodnota;
+    public T najdi(T prvek) {
+        Kontrola.prvek(prvek);
+        int i = index(prvek);
+        return i < 0 ? null : pole[i];
     }
 
     @Override
-    public void vloz(K klic, V hodnota) {
-        Kontrola.klic(klic);
-        Kontrola.hodnota(hodnota);
-        if (indexKlice(klic) >= 0) {
-            throw Kontrola.duplicita(klic);
+    public void vloz(T prvek) {
+        Kontrola.prvek(prvek);
+        if (index(prvek) >= 0) {
+            throw Kontrola.duplicita(prvek);
         }
         if (pocet == pole.length) {
             zvetsi();
         }
-        pole[pocet] = new Par<>(klic, hodnota);   // первая свободная ячейка — конец
+        pole[pocet] = prvek;   // первая свободная ячейка — конец
         pocet++;
     }
 
-    // массив полон → новый вдвое больше, переносим ссылки (амортизированно O(1) на вставку)
+    // массив полон → новый вдвое больше, переносим элементы (амортизированно O(1) на вставку)
     private void zvetsi() {
-        Par<K, V>[] nove = novePole(2 * pole.length);
+        T[] nove = novePole(2 * pole.length);
         for (int i = 0; i < pocet; i++) {
             nove[i] = pole[i];
         }
@@ -86,23 +85,23 @@ public class AbstrTableArray<K extends Comparable<K>, V> implements ITabulka<K, 
     }
 
     @Override
-    public V odeber(K klic) {
-        Kontrola.klic(klic);
-        int i = indexKlice(klic);
+    public T odeber(T prvek) {
+        Kontrola.prvek(prvek);
+        int i = index(prvek);
         if (i < 0) {
             return null;
         }
-        V hodnota = pole[i].hodnota;
+        T odebrany = pole[i];
         pole[i] = pole[pocet - 1];   // последний элемент занимает освободившееся место
         pole[pocet - 1] = null;      // чтобы не держать лишнюю ссылку
         pocet--;
-        return hodnota;
+        return odebrany;
     }
 
     // обход в порядке массива (порядок вставки, после удалений немного перемешан)
     @Override
-    public Iterator<V> iterator() {
-        return new Iterator<V>() {
+    public Iterator<T> iterator() {
+        return new Iterator<T>() {
             private int index = 0;
 
             @Override
@@ -111,11 +110,11 @@ public class AbstrTableArray<K extends Comparable<K>, V> implements ITabulka<K, 
             }
 
             @Override
-            public V next() {
+            public T next() {
                 if (!hasNext()) {
-                    throw new NoSuchElementException("Průchod tabulkou skončil.");
+                    throw new NoSuchElementException("Průchod strukturou skončil.");
                 }
-                return pole[index++].hodnota;
+                return pole[index++];
             }
         };
     }

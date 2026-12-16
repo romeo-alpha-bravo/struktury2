@@ -5,16 +5,16 @@ import abstrdoublelist.IAbstrDoubleList;
 
 import java.util.Iterator;
 
-// Таблица на НЕотсортированном двусвязном списке из работы A (AbstrDoubleList).
-// Новая пара всегда идёт в конец списка — порядок вставки.
+// Структура на НЕотсортированном двусвязном списке из работы A (AbstrDoubleList).
+// Новый элемент всегда идёт в конец списка — порядок вставки.
 //
 // Сложности:
-//   vloz   – O(n): проверка уникальности ключа проходит весь список, вставка в конец O(1);
+//   vloz   – O(n): проверка, что элемента ещё нет, проходит весь список; вставка в конец O(1);
 //   najdi  – O(n): последовательный проход;
 //   odeber – O(n): найти элемент проходом, сделать его «aktuální» и удалить (само удаление O(1),
 //            в связном списке ничего не сдвигается, только перевешиваются ссылки).
-public class AbstrTableUnSortedList<K extends Comparable<K>, V> implements ITabulka<K, V> {
-    private final IAbstrDoubleList<Par<K, V>> seznam = new AbstrDoubleList<>();
+public class AbstrTableUnSortedList<T extends Comparable<T>> implements ITabulka<T> {
+    private final IAbstrDoubleList<T> seznam = new AbstrDoubleList<>();
     // список из A не хранит количество, поэтому считаем сами
     private int pocet;
 
@@ -36,41 +36,40 @@ public class AbstrTableUnSortedList<K extends Comparable<K>, V> implements ITabu
 
     // для поиска удобен for-each: AbstrDoubleList реализует Iterable
     @Override
-    public V najdi(K klic) {
-        Kontrola.klic(klic);
-        for (Par<K, V> p : seznam) {
-            if (p.klic.compareTo(klic) == 0) {
-                return p.hodnota;
+    public T najdi(T prvek) {
+        Kontrola.prvek(prvek);
+        for (T p : seznam) {
+            if (p.compareTo(prvek) == 0) {
+                return p;
             }
         }
         return null;
     }
 
     @Override
-    public void vloz(K klic, V hodnota) {
-        Kontrola.klic(klic);
-        Kontrola.hodnota(hodnota);
-        if (najdi(klic) != null) {
-            throw Kontrola.duplicita(klic);
+    public void vloz(T prvek) {
+        Kontrola.prvek(prvek);
+        if (najdi(prvek) != null) {
+            throw Kontrola.duplicita(prvek);
         }
-        seznam.vlozPosledni(new Par<>(klic, hodnota));
+        seznam.vlozPosledni(prvek);
         pocet++;
     }
 
     @Override
-    public V odeber(K klic) {
-        Kontrola.klic(klic);
+    public T odeber(T prvek) {
+        Kontrola.prvek(prvek);
         if (pocet == 0) {
             return null;
         }
         // для удаления нужен «aktuální» элемент, поэтому идём не итератором,
         // а через zpristupniPrvni / zpristupniNaslednika, которые двигают aktuální
-        Par<K, V> p = seznam.zpristupniPrvni();
+        T p = seznam.zpristupniPrvni();
         for (int i = 0; i < pocet; i++) {
-            if (p.klic.compareTo(klic) == 0) {
+            if (p.compareTo(prvek) == 0) {
                 seznam.odeberAktualni();
                 pocet--;
-                return p.hodnota;
+                return p;
             }
             if (i < pocet - 1) {               // у последнего элемента следующего нет
                 p = seznam.zpristupniNaslednika();
@@ -80,18 +79,7 @@ public class AbstrTableUnSortedList<K extends Comparable<K>, V> implements ITabu
     }
 
     @Override
-    public Iterator<V> iterator() {
-        Iterator<Par<K, V>> it = seznam.iterator();
-        return new Iterator<V>() {
-            @Override
-            public boolean hasNext() {
-                return it.hasNext();
-            }
-
-            @Override
-            public V next() {
-                return it.next().hodnota;
-            }
-        };
+    public Iterator<T> iterator() {
+        return seznam.iterator();
     }
 }

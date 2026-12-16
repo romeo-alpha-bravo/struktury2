@@ -5,20 +5,13 @@ final class Kontrola {
     private Kontrola() {
     }
 
-    static void klic(Object klic) {
-        if (klic == null) {
-            throw new TabulkaException("Klíč nesmí být null.");
+    static void prvek(Object prvek) {
+        if (prvek == null) {
+            throw new TabulkaException("Prvek nesmí být null.");
         }
     }
 
-    static void hodnota(Object hodnota) {
-        // null зарезервирован как ответ «не найдено», поэтому хранить его нельзя
-        if (hodnota == null) {
-            throw new TabulkaException("Hodnota nesmí být null (null znamená \"nenalezeno\").");
-        }
-    }
-
-    static TabulkaException duplicita(Object klic) {
-        return new TabulkaException("Klíč " + klic + " už v tabulce je, duplicita se odmítá.");
+    static TabulkaException duplicita(Object prvek) {
+        return new TabulkaException("Prvek " + prvek + " už ve struktuře je, duplicita se odmítá.");
     }
 }

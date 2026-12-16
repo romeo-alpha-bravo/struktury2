@@ -2,30 +2,29 @@ package tabulky;
 
 import java.util.Iterator;
 
-// Общий интерфейс ADS Tabulka для работы D.
+// Общий интерфейс для всех четырёх структур работы D.
+// Структура хранит просто элементы (в замерах — целые числа), каждый элемент максимум один раз.
 // Все четыре реализации (массив, неотсортированный список, отсортированный список, BVS)
 // умеют одно и то же, поэтому замеры в MereniTabulek работают с любой из них одинаково.
-// IAbstrTable из работы B сюда не подходит: в нём есть методы, которые имеют смысл
-// только для дерева (getVyska, vybuduj, najdiVRozsahu).
-public interface ITabulka<K extends Comparable<K>, V> extends Iterable<V> {
+public interface ITabulka<T extends Comparable<T>> extends Iterable<T> {
     // удалить всё содержимое
     void zrus();
 
     boolean jePrazdny();
 
-    // сколько пар ключ–значение сейчас в таблице
+    // сколько элементов сейчас в структуре
     int getPocet();
 
-    // значение по ключу, null — если ключа нет
-    V najdi(K klic);
+    // найти элемент; вернёт найденный элемент или null, если его нет
+    T najdi(T prvek);
 
-    // вставить пару; ключ в таблице уникален, дубликат → TabulkaException
-    void vloz(K klic, V hodnota);
+    // вставить элемент; если такой уже есть → TabulkaException
+    void vloz(T prvek);
 
-    // удалить пару и вернуть её значение, null — если ключа нет
-    V odeber(K klic);
+    // удалить элемент и вернуть его, null — если его нет
+    T odeber(T prvek);
 
-    // обход всех значений (порядок зависит от реализации)
+    // обход всех элементов (порядок зависит от реализации)
     @Override
-    Iterator<V> iterator();
+    Iterator<T> iterator();
 }

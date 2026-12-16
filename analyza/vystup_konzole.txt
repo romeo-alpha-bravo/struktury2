@@ -1,47 +1,47 @@
-SEMESTRÁLNÍ PRÁCE D – porovnání implementací ADS Tabulka
+SEMESTRÁLNÍ PRÁCE D – porovnání 4 datových struktur
 Počet operací: 1000× Vlož, 1000× Najdi, 1000× Odeber
-Klíče: 1000 různých náhodných celých čísel (seed 2026), do všech struktur ve stejném pořadí: 503799 862050 663197 292530 336649 938038 …
+Prvky: 1000 různých náhodných celých čísel (seed 2026), do všech struktur ve stejném pořadí: 503799 862050 663197 292530 336649 938038 …
 Rozehřátí JIT: 20 běhů, měřeno: 101 běhů, uveden medián (min – max).
 
 Výsledky (medián, mikrosekundy za 1000 operací)
 ----------------------------------------------------------------------------
 Implementace                           Vlož [µs]    Najdi [µs]   Odeber [µs]
 ----------------------------------------------------------------------------
-AbstrTableArray                            691.9        1018.3         616.0
-AbstrTableUnSortedList                    1352.0        1601.7        1216.0
-AbstrTableSortedList sekvenční             531.1        1308.6         630.2
-AbstrTableSortedList binární              1002.2        1751.0        1284.1
-AbstrTableBVS                               76.2          76.9          78.8
+AbstrTableArray                            912.8         835.1         843.3
+AbstrTableUnSortedList                    1559.5        1559.9        1443.0
+AbstrTableSortedList sekvenční             601.6        1132.1         593.2
+AbstrTableSortedList binární              1179.1        2096.8        1460.0
+AbstrTableBVS                               72.3          84.0          86.7
 ----------------------------------------------------------------------------
-Nejrychlejší Vlož:   AbstrTableBVS (76.2 µs, tj. 0.076 µs na operaci)
-Nejrychlejší Najdi:  AbstrTableBVS (76.9 µs, tj. 0.077 µs na operaci)
-Nejrychlejší Odeber: AbstrTableBVS (78.8 µs, tj. 0.079 µs na operaci)
+Nejrychlejší Vlož:   AbstrTableBVS (72.3 µs, tj. 0.072 µs na operaci)
+Nejrychlejší Najdi:  AbstrTableBVS (84.0 µs, tj. 0.084 µs na operaci)
+Nejrychlejší Odeber: AbstrTableBVS (86.7 µs, tj. 0.087 µs na operaci)
 
 Rozptyl měření (min – max v µs):
-  AbstrTableArray                  Vlož 585–2366 | Najdi 612–1787 | Odeber 533–924
-  AbstrTableUnSortedList           Vlož 1292–1719 | Najdi 1323–3656 | Odeber 1119–2400
-  AbstrTableSortedList sekvenční   Vlož 486–1245 | Najdi 1245–3427 | Odeber 590–1936
-  AbstrTableSortedList binární     Vlož 678–2630 | Najdi 1234–2875 | Odeber 825–2298
-  AbstrTableBVS                    Vlož 51–132 | Najdi 59–121 | Odeber 60–135
+  AbstrTableArray                  Vlož 699–1332 | Najdi 764–2663 | Odeber 679–1118
+  AbstrTableUnSortedList           Vlož 1493–2077 | Najdi 1497–2295 | Odeber 1387–2965
+  AbstrTableSortedList sekvenční   Vlož 570–1073 | Najdi 1087–1686 | Odeber 503–1097
+  AbstrTableSortedList binární     Vlož 1033–1700 | Najdi 1799–2923 | Odeber 1246–2877
+  AbstrTableBVS                    Vlož 63–122 | Najdi 73–162 | Odeber 77–373
 
-Doplněk: klíče vkládané seřazeně (vzestupně)
+Doplněk: prvky vkládané seřazeně (vzestupně)
 ----------------------------------------------------------------------------
 Implementace                           Vlož [µs]    Najdi [µs]   Odeber [µs]
 ----------------------------------------------------------------------------
-AbstrTableSortedList binární               780.5        1338.2         943.9
-AbstrTableBVS                              822.7         969.7         603.2
+AbstrTableSortedList binární              1052.2        2016.7        1402.9
+AbstrTableBVS                             1077.2        1267.3         750.1
 ----------------------------------------------------------------------------
-Nejrychlejší Vlož:   AbstrTableSortedList binární (780.5 µs, tj. 0.781 µs na operaci)
-Nejrychlejší Najdi:  AbstrTableBVS (969.7 µs, tj. 0.970 µs na operaci)
-Nejrychlejší Odeber: AbstrTableBVS (603.2 µs, tj. 0.603 µs na operaci)
+Nejrychlejší Vlož:   AbstrTableSortedList binární (1052.2 µs, tj. 1.052 µs na operaci)
+Nejrychlejší Najdi:  AbstrTableBVS (1267.3 µs, tj. 1.267 µs na operaci)
+Nejrychlejší Odeber: AbstrTableBVS (750.1 µs, tj. 0.750 µs na operaci)
 Výška BVS: náhodné pořadí = 22, seřazené pořadí = 1000 (nejmenší možná pro 1000 prvků = 10)
 
 Doplněk: závislost na velikosti (n operací nad n prvky, medián v µs)
 Najdi [µs] \ n                           250       500      1000      2000      4000
-AbstrTableArray                           28       160       602      3182     24001
-AbstrTableUnSortedList                    62       274      1344      6552     32920
-AbstrTableSortedList sekvenční            63       229      1417      8908     35717
-AbstrTableSortedList binární             100       352      1344      8746     43140
-AbstrTableBVS                              4        21        63       194       436
+AbstrTableArray                           30       214       751      3959     21464
+AbstrTableUnSortedList                    85       373      1614      7525     33231
+AbstrTableSortedList sekvenční            75       291      1188      8711     42994
+AbstrTableSortedList binární             164       539      2025     11228     59728
+AbstrTableBVS                              6        28        81       203       518
 
 Data pro grafy uložena do /home/claude/struktury2/vysledky_mereni.csv
