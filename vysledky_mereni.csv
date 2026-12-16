@@ -1,0 +1,97 @@
+poradi_klicu,implementace,operace,pocet_operaci,median_us,min_us,max_us
+nahodne,AbstrTableArray,Vlož,1000,691.93,585.36,2366.26
+nahodne,AbstrTableArray,Najdi,1000,1018.32,611.56,1787.00
+nahodne,AbstrTableArray,Odeber,1000,615.96,532.82,923.94
+nahodne,AbstrTableUnSortedList,Vlož,1000,1352.01,1292.39,1719.05
+nahodne,AbstrTableUnSortedList,Najdi,1000,1601.68,1323.23,3655.65
+nahodne,AbstrTableUnSortedList,Odeber,1000,1215.95,1119.41,2400.40
+nahodne,AbstrTableSortedList sekvenční,Vlož,1000,531.12,485.57,1244.86
+nahodne,AbstrTableSortedList sekvenční,Najdi,1000,1308.59,1244.99,3427.09
+nahodne,AbstrTableSortedList sekvenční,Odeber,1000,630.16,590.04,1936.35
+nahodne,AbstrTableSortedList binární,Vlož,1000,1002.22,677.57,2629.52
+nahodne,AbstrTableSortedList binární,Najdi,1000,1751.02,1234.24,2875.50
+nahodne,AbstrTableSortedList binární,Odeber,1000,1284.10,824.51,2298.36
+nahodne,AbstrTableBVS,Vlož,1000,76.25,51.11,132.40
+nahodne,AbstrTableBVS,Najdi,1000,76.92,59.38,120.71
+nahodne,AbstrTableBVS,Odeber,1000,78.81,60.29,134.68
+serazene,AbstrTableSortedList binární,Vlož,1000,780.54,712.04,4904.64
+serazene,AbstrTableSortedList binární,Najdi,1000,1338.16,1182.61,2636.01
+serazene,AbstrTableSortedList binární,Odeber,1000,943.90,809.95,1644.49
+serazene,AbstrTableBVS,Vlož,1000,822.68,791.95,926.85
+serazene,AbstrTableBVS,Najdi,1000,969.68,942.25,2932.93
+serazene,AbstrTableBVS,Odeber,1000,603.19,582.41,697.54
+skalovani,AbstrTableArray,Vlož,250,29.87,27.27,38.05
+skalovani,AbstrTableArray,Najdi,250,27.99,26.63,54.69
+skalovani,AbstrTableArray,Odeber,250,22.48,20.47,30.38
+skalovani,AbstrTableUnSortedList,Vlož,250,68.79,63.94,84.00
+skalovani,AbstrTableUnSortedList,Najdi,250,61.62,59.34,73.94
+skalovani,AbstrTableUnSortedList,Odeber,250,61.12,58.29,65.47
+skalovani,AbstrTableSortedList sekvenční,Vlož,250,30.41,30.16,43.32
+skalovani,AbstrTableSortedList sekvenční,Najdi,250,62.85,54.53,85.18
+skalovani,AbstrTableSortedList sekvenční,Odeber,250,33.37,30.65,51.25
+skalovani,AbstrTableSortedList binární,Vlož,250,58.79,51.60,77.36
+skalovani,AbstrTableSortedList binární,Najdi,250,100.43,83.14,123.64
+skalovani,AbstrTableSortedList binární,Odeber,250,73.61,55.35,81.22
+skalovani,AbstrTableBVS,Vlož,250,3.96,3.58,7.17
+skalovani,AbstrTableBVS,Najdi,250,3.55,3.37,4.43
+skalovani,AbstrTableBVS,Odeber,250,3.72,3.66,4.62
+skalovani,AbstrTableArray,Vlož,500,161.21,150.36,174.18
+skalovani,AbstrTableArray,Najdi,500,159.79,145.16,182.73
+skalovani,AbstrTableArray,Odeber,500,144.08,141.70,159.00
+skalovani,AbstrTableUnSortedList,Vlož,500,305.32,291.35,350.20
+skalovani,AbstrTableUnSortedList,Najdi,500,273.67,265.43,306.01
+skalovani,AbstrTableUnSortedList,Odeber,500,274.63,264.49,292.75
+skalovani,AbstrTableSortedList sekvenční,Vlož,500,110.45,109.75,121.41
+skalovani,AbstrTableSortedList sekvenční,Najdi,500,229.00,209.14,251.29
+skalovani,AbstrTableSortedList sekvenční,Odeber,500,115.70,111.71,123.75
+skalovani,AbstrTableSortedList binární,Vlož,500,200.30,179.79,210.48
+skalovani,AbstrTableSortedList binární,Najdi,500,352.04,304.19,376.83
+skalovani,AbstrTableSortedList binární,Odeber,500,248.23,205.87,269.46
+skalovani,AbstrTableBVS,Vlož,500,19.81,18.68,31.49
+skalovani,AbstrTableBVS,Najdi,500,21.04,20.38,33.39
+skalovani,AbstrTableBVS,Odeber,500,22.64,21.93,29.93
+skalovani,AbstrTableArray,Vlož,1000,613.43,594.08,637.56
+skalovani,AbstrTableArray,Najdi,1000,602.02,591.82,658.04
+skalovani,AbstrTableArray,Odeber,1000,565.65,544.39,634.55
+skalovani,AbstrTableUnSortedList,Vlož,1000,1359.47,1338.06,1407.09
+skalovani,AbstrTableUnSortedList,Najdi,1000,1343.86,1314.24,1473.01
+skalovani,AbstrTableUnSortedList,Odeber,1000,1134.36,1117.93,1217.93
+skalovani,AbstrTableSortedList sekvenční,Vlož,1000,516.06,495.12,691.44
+skalovani,AbstrTableSortedList sekvenční,Najdi,1000,1417.02,1384.28,1446.06
+skalovani,AbstrTableSortedList sekvenční,Odeber,1000,624.06,592.50,693.01
+skalovani,AbstrTableSortedList binární,Vlož,1000,714.41,682.75,842.22
+skalovani,AbstrTableSortedList binární,Najdi,1000,1343.50,1281.05,1455.56
+skalovani,AbstrTableSortedList binární,Odeber,1000,926.51,856.19,990.54
+skalovani,AbstrTableBVS,Vlož,1000,51.17,50.70,63.82
+skalovani,AbstrTableBVS,Najdi,1000,62.77,61.43,79.38
+skalovani,AbstrTableBVS,Odeber,1000,62.47,61.59,65.33
+skalovani,AbstrTableArray,Vlož,2000,3107.88,3059.95,3360.59
+skalovani,AbstrTableArray,Najdi,2000,3181.56,3133.67,3268.44
+skalovani,AbstrTableArray,Odeber,2000,2180.42,2147.03,2356.54
+skalovani,AbstrTableUnSortedList,Vlož,2000,6414.71,6379.94,6643.70
+skalovani,AbstrTableUnSortedList,Najdi,2000,6551.70,6460.23,7549.99
+skalovani,AbstrTableUnSortedList,Odeber,2000,4838.78,4734.77,5148.49
+skalovani,AbstrTableSortedList sekvenční,Vlož,2000,3941.57,3200.68,4424.70
+skalovani,AbstrTableSortedList sekvenční,Najdi,2000,8908.00,7974.99,9940.75
+skalovani,AbstrTableSortedList sekvenční,Odeber,2000,4444.26,3757.50,4881.08
+skalovani,AbstrTableSortedList binární,Vlož,2000,3599.56,3505.51,4517.58
+skalovani,AbstrTableSortedList binární,Najdi,2000,8745.57,8100.52,11846.91
+skalovani,AbstrTableSortedList binární,Odeber,2000,5790.64,5509.84,6649.25
+skalovani,AbstrTableBVS,Vlož,2000,179.25,132.75,225.02
+skalovani,AbstrTableBVS,Najdi,2000,194.03,160.94,263.50
+skalovani,AbstrTableBVS,Odeber,2000,201.64,151.35,212.70
+skalovani,AbstrTableArray,Vlož,4000,22772.15,21528.68,23019.65
+skalovani,AbstrTableArray,Najdi,4000,24000.66,23312.60,24237.68
+skalovani,AbstrTableArray,Odeber,4000,12872.71,12216.01,13582.61
+skalovani,AbstrTableUnSortedList,Vlož,4000,32254.55,28773.63,33544.26
+skalovani,AbstrTableUnSortedList,Najdi,4000,32919.61,29268.52,34162.63
+skalovani,AbstrTableUnSortedList,Odeber,4000,24868.60,21336.97,26485.88
+skalovani,AbstrTableSortedList sekvenční,Vlož,4000,15842.29,15521.67,20404.98
+skalovani,AbstrTableSortedList sekvenční,Najdi,4000,35717.14,35161.79,44113.00
+skalovani,AbstrTableSortedList sekvenční,Odeber,4000,17421.79,17186.37,22965.76
+skalovani,AbstrTableSortedList binární,Vlož,4000,19048.22,18827.35,21262.75
+skalovani,AbstrTableSortedList binární,Najdi,4000,43139.82,41652.05,45740.32
+skalovani,AbstrTableSortedList binární,Odeber,4000,29632.84,28642.56,31682.80
+skalovani,AbstrTableBVS,Vlož,4000,405.32,356.02,500.68
+skalovani,AbstrTableBVS,Najdi,4000,436.33,376.95,502.68
+skalovani,AbstrTableBVS,Odeber,4000,421.63,364.39,504.83

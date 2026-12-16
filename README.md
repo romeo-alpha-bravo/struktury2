@@ -105,3 +105,16 @@ soubor (výpis právě zobrazené tabulky do CSV, log do TXT).
 `sklad;id;nazev;kategorie;cena;mnozstvi` – hlavička a vadné řádky se přeskočí, cena může mít
 desetinnou čárku i tečku, soubor může být v UTF-8 i Windows-1250. Řádky s ID, které už existuje,
 se přeskočí. Uložený výpis má stejný formát, takže jde znovu importovat.
+
+## Semestrální práce D – porovnání implementací ADS Tabulka
+
+Balíček `tabulky`: společné rozhraní `ITabulka<K, V>` a čtyři implementace
+`AbstrTableArray` (neseřazené dynamické pole), `AbstrTableUnSortedList` a `AbstrTableSortedList`
+(nad `AbstrDoubleList` z práce A; seřazený seznam umí hledání `SEKVENCNI` i `BINARNI`)
+a `AbstrTableBVS` (adaptér nad `AbstrTable` z práce B).
+
+- Měření: `java -cp target/classes tabulky.MereniTabulek` – 1000 náhodných klíčů ve stejném pořadí
+  do všech struktur, 1000× Vlož / Najdi / Odeber, medián ze 101 běhů po zahřátí JIT; tabulka do
+  konzole a `vysledky_mereni.csv`.
+- Testy správnosti: `src/test/java/TestyTabulek.java` (porovnání s `TreeMap`).
+- Grafy a analýza: `analyza/` (`grafy.py`, `ANALYZA_D.md`, `vystup_konzole.txt`, PNG grafy).
