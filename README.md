@@ -106,15 +106,15 @@ soubor (výpis právě zobrazené tabulky do CSV, log do TXT).
 desetinnou čárku i tečku, soubor může být v UTF-8 i Windows-1250. Řádky s ID, které už existuje,
 se přeskočí. Uložený výpis má stejný formát, takže jde znovu importovat.
 
-## Semestrální práce D – porovnání implementací ADS Tabulka
+## Semestrální práce D – porovnání 4 datových struktur
 
-Balíček `tabulky`: společné rozhraní `ITabulka<K, V>` a čtyři implementace
+Balíček `tabulky`: společné rozhraní `ITabulka<T>` (`vloz`, `najdi`, `odeber`) a čtyři implementace
 `AbstrTableArray` (neseřazené dynamické pole), `AbstrTableUnSortedList` a `AbstrTableSortedList`
 (nad `AbstrDoubleList` z práce A; seřazený seznam umí hledání `SEKVENCNI` i `BINARNI`)
-a `AbstrTableBVS` (adaptér nad `AbstrTable` z práce B).
+a `AbstrTableBVS` (adaptér nad `AbstrTable` z práce B). Ukládají se celá čísla.
 
-- Měření: `java -cp target/classes tabulky.MereniTabulek` – 1000 náhodných klíčů ve stejném pořadí
+- Měření: `java -cp target/classes tabulky.MereniTabulek` – 1000 náhodných čísel ve stejném pořadí
   do všech struktur, 1000× Vlož / Najdi / Odeber, medián ze 101 běhů po zahřátí JIT; tabulka do
   konzole a `vysledky_mereni.csv`.
-- Testy správnosti: `src/test/java/TestyTabulek.java` (porovnání s `TreeMap`).
+- Testy správnosti: `src/test/java/TestyTabulek.java` (porovnání s `TreeSet`).
 - Grafy a analýza: `analyza/` (`grafy.py`, `ANALYZA_D.md`, `vystup_konzole.txt`, PNG grafy).

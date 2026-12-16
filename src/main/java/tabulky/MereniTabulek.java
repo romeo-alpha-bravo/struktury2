@@ -13,12 +13,12 @@ import java.util.function.Supplier;
 // Работа D, часть C: сравнение времени операций Vlož / Najdi / Odeber.
 //
 // Как меряем (так, как было на доске):
-//   1) генерируем 1000 РАЗНЫХ случайных ключей (seed фиксирован → каждый запуск те же числа);
+//   1) генерируем 1000 РАЗНЫХ случайных чисел (seed фиксирован → каждый запуск те же числа);
 //   2) во ВСЕ таблицы вставляем их в ОДНОМ И ТОМ ЖЕ порядке (например 5 1 6 8 2 ...);
 //   3) засекаем время: 1000× vloz, потом 1000× najdi, потом 1000× odeber.
-//      Для najdi и odeber ключи перемешаны (тоже фиксированным seed), чтобы не искать
+//      Для najdi и odeber числа перемешаны (тоже фиксированным seed), чтобы не искать
 //      всегда в порядке вставки — иначе массив и неотсортированный список
-//      находили бы первые ключи подозрительно быстро.
+//      находили бы первые числа подозрительно быстро.
 //
 // Почему не один прогон, а много:
 //   Java сначала интерпретирует код и только потом JIT-компилятор переводит «горячие» методы
@@ -60,9 +60,9 @@ public class MereniTabulek {
         Integer[] poradiHledani = zamichej(klice, new Random(SEED + 1));
         Integer[] poradiOdebirani = zamichej(klice, new Random(SEED + 2));
 
-        System.out.println("SEMESTRÁLNÍ PRÁCE D – porovnání implementací ADS Tabulka");
+        System.out.println("SEMESTRÁLNÍ PRÁCE D – porovnání 4 datových struktur");
         System.out.println("Počet operací: " + n + "× Vlož, " + n + "× Najdi, " + n + "× Odeber");
-        System.out.println("Klíče: " + n + " různých náhodných celých čísel (seed " + SEED
+        System.out.println("Prvky: " + n + " různých náhodných celých čísel (seed " + SEED
                 + "), do všech struktur ve stejném pořadí: " + ukazka(klice));
         System.out.println("Rozehřátí JIT: " + ROZEHRATI + " běhů, měřeno: " + OPAKOVANI
                 + " běhů, uveden medián (min – max).");
@@ -81,7 +81,7 @@ public class MereniTabulek {
         vypisTabulku("Výsledky (medián, mikrosekundy za " + n + " operací)", vysledky, n);
         vypisPodrobne(vysledky);
 
-        // дополнительный эксперимент: те же ключи, но вставленные ПО ВОЗРАСТАНИЮ.
+        // дополнительный эксперимент: те же числа, но вставленные ПО ВОЗРАСТАНИЮ.
         // BVS вырождается в цепочку, отсортированный список вставляет всегда в конец.
         Integer[] serazene = klice.clone();
         Arrays.sort(serazene);
@@ -91,7 +91,7 @@ public class MereniTabulek {
                 zmer("AbstrTableBVS", AbstrTableBVS::new, serazene, poradiHledani, poradiOdebirani),
         };
         System.out.println();
-        vypisTabulku("Doplněk: klíče vkládané seřazeně (vzestupně)", serazeneVysledky, n);
+        vypisTabulku("Doplněk: prvky vkládané seřazeně (vzestupně)", serazeneVysledky, n);
         System.out.println("Výška BVS: náhodné pořadí = " + vyskaStromu(klice)
                 + ", seřazené pořadí = " + vyskaStromu(serazene)
                 + " (nejmenší možná pro " + n + " prvků = " + nejmensiVyska(n) + ")");
@@ -160,23 +160,23 @@ public class MereniTabulek {
     }
 
     // Замер одной структуры. Каждый прогон — новая пустая таблица.
-    private static Vysledek zmer(String nazev, Supplier<ITabulka<Integer, Integer>> vyrobce,
+    private static Vysledek zmer(String nazev, Supplier<ITabulka<Integer>> vyrobce,
                                  Integer[] vkladani, Integer[] hledani, Integer[] odebirani) {
         return zmer(nazev, vyrobce, vkladani, hledani, odebirani, ROZEHRATI, OPAKOVANI);
     }
 
-    private static Vysledek zmer(String nazev, Supplier<ITabulka<Integer, Integer>> vyrobce,
+    private static Vysledek zmer(String nazev, Supplier<ITabulka<Integer>> vyrobce,
                                  Integer[] vkladani, Integer[] hledani, Integer[] odebirani,
                                  int rozehrati, int opakovani) {
         double[][] casy = new double[3][opakovani];
         long kontrolniSoucet = 0;   // результат «используем», чтобы JIT не выкинул вызовы как ненужные
 
         for (int beh = 0; beh < rozehrati + opakovani; beh++) {
-            ITabulka<Integer, Integer> t = vyrobce.get();
+            ITabulka<Integer> t = vyrobce.get();
 
             long start = System.nanoTime();
             for (Integer k : vkladani) {
-                t.vloz(k, k);
+                t.vloz(k);
             }
             long poVlozeni = System.nanoTime();
             for (Integer k : hledani) {
@@ -189,7 +189,7 @@ public class MereniTabulek {
             long konec = System.nanoTime();
 
             if (!t.jePrazdny()) {
-                throw new IllegalStateException(nazev + ": po odebrání všech klíčů není tabulka prázdná.");
+                throw new IllegalStateException(nazev + ": po odebrání všech prvků není struktura prázdná.");
             }
             if (beh >= rozehrati) {
                 int i = beh - rozehrati;
@@ -261,9 +261,9 @@ public class MereniTabulek {
     }
 
     private static int vyskaStromu(Integer[] poradi) {
-        AbstrTableBVS<Integer, Integer> b = new AbstrTableBVS<>();
+        AbstrTableBVS<Integer> b = new AbstrTableBVS<>();
         for (Integer k : poradi) {
-            b.vloz(k, k);
+            b.vloz(k);
         }
         return b.getVyska();
     }
