@@ -1,6 +1,5 @@
 package tabulky;
 
-// Общие проверки входных данных, чтобы не повторять их в каждой реализации.
 final class Kontrola {
     private Kontrola() {
     }

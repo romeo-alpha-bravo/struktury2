@@ -3,15 +3,6 @@ package tabulky;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-// Структура на динамическом массиве, НЕ отсортированном.
-// Элементы лежат в порядке вставки: индексы 0 .. pocet-1 заняты, дальше пусто (как в куче из работы C).
-//
-// Сложности:
-//   vloz   – O(n): сначала надо пройти весь массив и убедиться, что такого элемента нет,
-//            само добавление в конец O(1) амортизированно;
-//   najdi  – O(n): последовательный поиск, массив не отсортирован;
-//   odeber – O(n) поиск + O(1) удаление: на место удалённого ставим последний элемент,
-//            сдвигать половину массива не нужно, потому что порядок нам не важен.
 public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
     private static final int POCATECNI_KAPACITA = 10;
 
@@ -22,8 +13,6 @@ public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
         pole = novePole(POCATECNI_KAPACITA);
     }
 
-    // new T[n] в Java написать нельзя (type erasure), поэтому создаём
-    // массив Comparable[] и приводим тип — тот же приём, что (T[]) new Object[] в AbstrHeap
     @SuppressWarnings("unchecked")
     private T[] novePole(int kapacita) {
         return (T[]) new Comparable[kapacita];
@@ -45,7 +34,6 @@ public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
         return pocet;
     }
 
-    // последовательный поиск: индекс элемента или -1
     private int index(T prvek) {
         for (int i = 0; i < pocet; i++) {
             if (pole[i].compareTo(prvek) == 0) {
@@ -71,11 +59,10 @@ public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
         if (pocet == pole.length) {
             zvetsi();
         }
-        pole[pocet] = prvek;   // первая свободная ячейка — конец
+        pole[pocet] = prvek;
         pocet++;
     }
 
-    // массив полон → новый вдвое больше, переносим элементы (амортизированно O(1) на вставку)
     private void zvetsi() {
         T[] nove = novePole(2 * pole.length);
         for (int i = 0; i < pocet; i++) {
@@ -92,13 +79,12 @@ public class AbstrTableArray<T extends Comparable<T>> implements ITabulka<T> {
             return null;
         }
         T odebrany = pole[i];
-        pole[i] = pole[pocet - 1];   // последний элемент занимает освободившееся место
-        pole[pocet - 1] = null;      // чтобы не держать лишнюю ссылку
+        pole[i] = pole[pocet - 1];
+        pole[pocet - 1] = null;
         pocet--;
         return odebrany;
     }
 
-    // обход в порядке массива (порядок вставки, после удалений немного перемешан)
     @Override
     public Iterator<T> iterator() {
         return new Iterator<T>() {

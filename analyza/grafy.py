@@ -1,13 +1,3 @@
-"""Графики для семестральной работы D.
-
-Читает vysledky_mereni.csv (его создаёт tabulky.MereniTabulek) и рисует:
-  graf_vloz.png, graf_odeber.png, graf_najdi.png  – три графика из задания;
-  graf_skalovani.png                              – как растёт время Najdi с размером n;
-  graf_serazene.png                               – случайный vs отсортированный порядок ключей.
-
-Запуск из корня проекта:  python3 analyza/grafy.py
-Нужны pandas и matplotlib (pip install pandas matplotlib).
-"""
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -17,8 +7,6 @@ KOREN = Path(__file__).resolve().parent.parent
 CSV = KOREN / "vysledky_mereni.csv"
 VYSTUP = Path(__file__).resolve().parent
 
-# Цвет закреплён за структурой (а не за местом в рейтинге), поэтому на всех
-# графиках одна и та же структура всегда одного цвета.
 BARVY = {
     "AbstrTableArray": "#257de0",
     "AbstrTableUnSortedList": "#f47230",
@@ -43,7 +31,6 @@ plt.rcParams.update({
 
 
 def sloupcovy(df, operace, implementace, soubor, nadpis):
-    """Горизонтальные столбцы: одна строка = одна реализация, значение подписано у конца."""
     data = (df[(df.poradi_klicu == "nahodne") & (df.operace == operace)]
             .set_index("implementace").loc[implementace])
     fig, ax = plt.subplots(figsize=(8, 0.62 * len(implementace) + 1.4))
@@ -66,16 +53,12 @@ def sloupcovy(df, operace, implementace, soubor, nadpis):
 
 
 def skalovani(df):
-    """Линии: время 1000 Najdi против n, обе оси логарифмические.
-    Наклон линии = степень роста: наклон 2 → время ~ n², наклон ~1 → ~ n log n."""
     data = df[(df.poradi_klicu == "skalovani") & (df.operace == "Najdi")]
     fig, ax = plt.subplots(figsize=(8, 4.8))
     for nazev, barva in BARVY.items():
         d = data[data.implementace == nazev].sort_values("pocet_operaci")
         ax.plot(d.pocet_operaci, d.median_us, color=barva, linewidth=2, marker="o", markersize=5,
                 label=nazev)
-    # четыре линии списков/массива идут почти вплотную, подписи на концах налезали бы —
-    # поэтому легенда
     ax.legend(loc="upper left", frameon=False, fontsize=8.5, labelcolor=TEXT)
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
@@ -94,7 +77,6 @@ def skalovani(df):
 
 
 def serazene(df):
-    """BVS a SortedList při náhodném vs seřazeném pořadí vkládání – zvlášť pro každou operaci."""
     impl = ["AbstrTableSortedList binární", "AbstrTableBVS"]
     fig, osy = plt.subplots(1, 3, figsize=(10, 3.4), sharey=False)
     for ax, op in zip(osy, ["Vlož", "Najdi", "Odeber"]):
@@ -127,8 +109,6 @@ def serazene(df):
 def main():
     df = pd.read_csv(CSV)
     ctyri = ["AbstrTableArray", "AbstrTableSortedList sekvenční", "AbstrTableUnSortedList", "AbstrTableBVS"]
-    # для Vlož/Odeber в задании одна строка SortedList — берём последовательный вариант
-    # (у него быстрее вставка, почему — см. ANALYZA_D.md); binární есть в консоли и CSV
     sloupcovy(df, "Vlož", ctyri, "graf_vloz.png", "Vlož – 1000 vložení náhodných klíčů")
     sloupcovy(df, "Odeber", ctyri, "graf_odeber.png", "Odeber – 1000 odebrání")
     sloupcovy(df, "Najdi", list(BARVY), "graf_najdi.png", "Najdi – 1000 vyhledání")
