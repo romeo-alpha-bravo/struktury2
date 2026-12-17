@@ -10,23 +10,6 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.function.Supplier;
 
-// Работа D, часть C: сравнение времени операций Vlož / Najdi / Odeber.
-//
-// Как меряем (так, как было на доске):
-//   1) генерируем 1000 РАЗНЫХ случайных чисел (seed фиксирован → каждый запуск те же числа);
-//   2) во ВСЕ таблицы вставляем их в ОДНОМ И ТОМ ЖЕ порядке (например 5 1 6 8 2 ...);
-//   3) засекаем время: 1000× vloz, потом 1000× najdi, потом 1000× odeber.
-//      Для najdi и odeber числа перемешаны (тоже фиксированным seed), чтобы не искать
-//      всегда в порядке вставки — иначе массив и неотсортированный список
-//      находили бы первые числа подозрительно быстро.
-//
-// Почему не один прогон, а много:
-//   Java сначала интерпретирует код и только потом JIT-компилятор переводит «горячие» методы
-//   в машинный код. Первые прогоны поэтому медленнее. Делаем ROZEHRATI прогонов «на прогрев»
-//   и не учитываем их, потом OPAKOVANI прогонов и берём МЕДИАНУ — она не чувствительна
-//   к случайным выбросам (сборщик мусора, другой процесс на компьютере).
-//
-// Результат: таблица в консоли (обязательно по заданию) + файл vysledky_mereni.csv для графиков.
 public class MereniTabulek {
     private static final int POCET_OPERACI = 1000;
     private static final int ROZSAH_KLICU = 1_000_000;
@@ -34,14 +17,12 @@ public class MereniTabulek {
     private static final int ROZEHRATI = 20;
     private static final int OPAKOVANI = 101;
 
-    // для эксперимента «как время растёт с n»: меньше прогонов, иначе долго
     private static final int[] VELIKOSTI = {250, 500, 1000, 2000, 4000};
     private static final int ROZEHRATI_SKALOVANI = 5;
     private static final int OPAKOVANI_SKALOVANI = 11;
 
     private static final String[] OPERACE = {"Vlož", "Najdi", "Odeber"};
 
-    // одна строка результатов: название структуры + медианы времени трёх операций (в мкс)
     private static final class Vysledek {
         final String nazev;
         final double[] median = new double[3];
@@ -81,8 +62,6 @@ public class MereniTabulek {
         vypisTabulku("Výsledky (medián, mikrosekundy za " + n + " operací)", vysledky, n);
         vypisPodrobne(vysledky);
 
-        // дополнительный эксперимент: те же числа, но вставленные ПО ВОЗРАСТАНИЮ.
-        // BVS вырождается в цепочку, отсортированный список вставляет всегда в конец.
         Integer[] serazene = klice.clone();
         Arrays.sort(serazene);
         Vysledek[] serazeneVysledky = {
@@ -96,9 +75,6 @@ public class MereniTabulek {
                 + ", seřazené pořadí = " + vyskaStromu(serazene)
                 + " (nejmenší možná pro " + n + " prvků = " + nejmensiVyska(n) + ")");
 
-        // эксперимент: как время растёт с размером. Если операция O(n), то 1000 операций
-        // на таблице из n элементов стоят ~n² — при удвоении n время растёт примерно вчетверо.
-        // У BVS (O(log n) на операцию) рост почти линейный.
         System.out.println();
         System.out.println("Doplněk: závislost na velikosti (n operací nad n prvky, medián v µs)");
         Vysledek[][] skalovani = new Vysledek[VELIKOSTI.length][];
@@ -118,7 +94,7 @@ public class MereniTabulek {
                     zmer("AbstrTableBVS", AbstrTableBVS::new, k, h, o, ROZEHRATI_SKALOVANI, OPAKOVANI_SKALOVANI),
             };
         }
-        vypisSkalovani(skalovani, 1);   // в консоль только Najdi, чтобы таблица была читаемой
+        vypisSkalovani(skalovani, 1);
 
         Path csv = Path.of("vysledky_mereni.csv");
         ulozCsv(csv, vysledky, serazeneVysledky, n);
@@ -132,7 +108,6 @@ public class MereniTabulek {
         System.out.println("Data pro grafy uložena do " + csv.toAbsolutePath());
     }
 
-    // n разных случайных чисел: берём случайные, пока не наберётся n уникальных
     private static Integer[] nahodneUnikatniKlice(int n, Random r) {
         boolean[] pouzito = new boolean[ROZSAH_KLICU];
         Integer[] klice = new Integer[n];
@@ -147,7 +122,6 @@ public class MereniTabulek {
         return klice;
     }
 
-    // копия массива, перемешанная алгоритмом Фишера–Йетса
     private static Integer[] zamichej(Integer[] puvodni, Random r) {
         Integer[] a = puvodni.clone();
         for (int i = a.length - 1; i > 0; i--) {
@@ -159,7 +133,6 @@ public class MereniTabulek {
         return a;
     }
 
-    // Замер одной структуры. Каждый прогон — новая пустая таблица.
     private static Vysledek zmer(String nazev, Supplier<ITabulka<Integer>> vyrobce,
                                  Integer[] vkladani, Integer[] hledani, Integer[] odebirani) {
         return zmer(nazev, vyrobce, vkladani, hledani, odebirani, ROZEHRATI, OPAKOVANI);
@@ -169,7 +142,7 @@ public class MereniTabulek {
                                  Integer[] vkladani, Integer[] hledani, Integer[] odebirani,
                                  int rozehrati, int opakovani) {
         double[][] casy = new double[3][opakovani];
-        long kontrolniSoucet = 0;   // результат «используем», чтобы JIT не выкинул вызовы как ненужные
+        long kontrolniSoucet = 0;
 
         for (int beh = 0; beh < rozehrati + opakovani; beh++) {
             ITabulka<Integer> t = vyrobce.get();
@@ -193,13 +166,13 @@ public class MereniTabulek {
             }
             if (beh >= rozehrati) {
                 int i = beh - rozehrati;
-                casy[0][i] = (poVlozeni - start) / 1000.0;   // нс → мкс
+                casy[0][i] = (poVlozeni - start) / 1000.0;
                 casy[1][i] = (poHledani - poVlozeni) / 1000.0;
                 casy[2][i] = (konec - poHledani) / 1000.0;
             }
         }
         if (kontrolniSoucet == 42) {
-            System.out.print("");   // никогда не выполнится, только «трогаем» переменную
+            System.out.print("");
         }
 
         Vysledek v = new Vysledek(nazev);
@@ -223,7 +196,7 @@ public class MereniTabulek {
             System.out.printf(Locale.ROOT, "%-34s%14.1f%14.1f%14.1f%n", v.nazev, v.median[0], v.median[1], v.median[2]);
         }
         System.out.println(radek);
-        // самая быстрая структура для каждой операции
+
         for (int op = 0; op < 3; op++) {
             Vysledek nej = vysledky[0];
             for (Vysledek v : vysledky) {
@@ -286,7 +259,6 @@ public class MereniTabulek {
         return s.append("…").toString();
     }
 
-    // CSV: одна строка = структура × операция; удобно для Excel и для pandas
     private static void ulozCsv(Path soubor, Vysledek[] nahodne, Vysledek[] serazene, int n) throws IOException {
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(soubor, StandardCharsets.UTF_8))) {
             w.println("poradi_klicu,implementace,operace,pocet_operaci,median_us,min_us,max_us");

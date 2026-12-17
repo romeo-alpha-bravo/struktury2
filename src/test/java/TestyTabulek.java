@@ -12,9 +12,6 @@ import java.util.Random;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 
-// Проверка правильности всех пяти вариантов (SortedList в двух режимах поиска).
-// Эталон — java.util.TreeSet: те же случайные операции выполняются в обоих,
-// результаты должны совпадать после каждого шага.
 public class TestyTabulek {
     private static int celkem = 0;
     private static int chyb = 0;
